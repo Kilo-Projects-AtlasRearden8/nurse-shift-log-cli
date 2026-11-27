@@ -1,0 +1,6 @@
+Problem: Registered nurses must track shift hours and continuing-education (CE) credits for state license renewal, and real nurses already lose track. Example: a nurse in Indiana works per-diem shifts across three hospitals plus two online CE courses, keeps hours in a crumpled notebook and CE certificates in an email folder, then discovers two weeks before renewal that she is 4 CE hours short and cannot prove 12 worked shifts.
+Who: Hospital, clinic, and per-diem registered nurses who must self-report worked hours and CE credits for license renewal.
+Today: They cope with paper notebooks, phone notes, and scattered email certificates; it hurts because hours are miscounted, CE credits expire unnoticed, and renewal deadlines sneak up.
+Alternatives: (1) Generic spreadsheets — free but require manual formulas, no CE expiry tracking, no CSV export tailored to license forms. (2) Commercial workforce apps (e.g., ConnectRN, ShiftKey) — built for finding shifts, not for a personal hour/CE logbook, and require accounts and internet.
+Why this wins: A tiny local-first Python CLI stores everything in one JSON file on the nurse's own computer, computes totals and CE gaps automatically, exports CSV for license forms, needs no account, no key, and no internet.
+VERDICT: BUILD
