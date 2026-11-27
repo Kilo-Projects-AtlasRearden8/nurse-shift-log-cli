@@ -27,6 +27,26 @@ def parse_date(value):
     return datetime.strptime(value, "%Y-%m-%d").date()
 
 
+def total_shift_hours(log):
+    return sum(shift["hours"] for shift in log.get("shifts", []))
+
+
+def total_ce_credits(log):
+    return sum(ce["credits"] for ce in log.get("ce", []))
+
+
+def ce_gap(log, requirement):
+    return max(0.0, float(requirement) - total_ce_credits(log))
+
+
+def sorted_shifts(log):
+    return sorted(log.get("shifts", []), key=lambda shift: shift["date"])
+
+
+def sorted_ce(log):
+    return sorted(log.get("ce", []), key=lambda ce: ce["date"])
+
+
 def cmd_add_shift(args):
     log = load_log(args.storage)
     day = parse_date(args.date)
@@ -48,18 +68,18 @@ def cmd_add_ce(args):
 def cmd_list(args):
     log = load_log(args.storage)
     print("Shifts:")
-    for shift in log["shifts"]:
+    for shift in sorted_shifts(log):
         print(f"  {shift['date']}  {shift['hours']} h")
     print("CE credits:")
-    for credit in log["ce"]:
+    for credit in sorted_ce(log):
         print(f"  {credit['date']}  {credit['credits']} cr  {credit['provider']}")
 
 
 def cmd_totals(args):
     log = load_log(args.storage)
-    hours = sum(shift["hours"] for shift in log["shifts"])
-    credits = sum(ce["credits"] for ce in log["ce"])
-    gap = max(0.0, float(args.requirement) - credits)
+    hours = total_shift_hours(log)
+    credits = total_ce_credits(log)
+    gap = ce_gap(log, args.requirement)
     print(f"Total shift hours: {hours}")
     print(f"Total CE credits: {credits}")
     print(f"CE requirement: {args.requirement}")
@@ -71,9 +91,9 @@ def cmd_export(args):
     with open(args.output, "w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh)
         writer.writerow(["type", "date", "value", "provider"])
-        for shift in log["shifts"]:
+        for shift in sorted_shifts(log):
             writer.writerow(["shift", shift["date"], shift["hours"], ""])
-        for credit in log["ce"]:
+        for credit in sorted_ce(log):
             writer.writerow(["ce", credit["date"], credit["credits"], credit["provider"]])
     print(f"Exported to {args.output}")
 
